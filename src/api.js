@@ -1,3 +1,4 @@
+import {apiUrl} from './config.js';
 const SESSION = 'dluto-merchant-session';
 let refreshInFlight;
 export const deviceId = localStorage.getItem('dluto-merchant-device') || crypto.randomUUID();
@@ -16,7 +17,7 @@ async function refresh() {
   if (!refreshInFlight) refreshInFlight = (async () => {
     const saved = session();
     if (!saved?.refreshToken) throw new Error('Please sign in again.');
-    const response = await fetch('/api/v1/auth/token/refresh', {
+    const response = await fetch(apiUrl('/api/v1/auth/token/refresh'), {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({refreshToken: saved.refreshToken, deviceId}),
     });
@@ -32,9 +33,9 @@ export async function request(path, {method = 'GET', body, key, raw = false, ret
     ...(token ? {Authorization: `Bearer ${token}`} : {}), ...(key ? {'Idempotency-Key': key} : {})};
   const started = performance.now();
   let response;
-  try { response = await fetch(path, {method, headers, body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)}); }
-  catch { throw new Error('Cannot reach Dluto. Check that the backend is running on port 8081.'); }
-  window.dispatchEvent(new CustomEvent('merchant-api', {detail: {id: crypto.randomUUID(), method, path,
+  try { response = await fetch(apiUrl(path), {method, headers, body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)}); }
+  catch { throw new Error('Cannot reach Dluto. Please check your connection and try again.'); }
+  window.dispatchEvent(new CustomEvent('merchant-api', {detail: {id: crypto.randomUUID(), method, path: apiUrl(path),
     status: response.status, ms: Math.round(performance.now() - started), time: new Date().toLocaleTimeString()}}));
   if (response.status === 401 && token && retry) {
     await refresh(); return request(path, {method, body, key, raw, retry: false});
