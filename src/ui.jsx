@@ -1,3 +1,4 @@
+import { errorText } from './errorText';
 import React, {useEffect, useState} from 'react';
 import {api} from './api';
 
@@ -48,7 +49,7 @@ export function Verified({state, dirty = false}) {
 }
 export function ErrorBanner({error, onReload}) {
   if (!error) return null;
-  return <div role="alert" className="error-banner"><Icon name="info"/><div><strong>We couldn’t complete that action</strong><p>{error.message || error}</p>{error.status === 409 && onReload && <button className="text-button" onClick={onReload}>Reload the saved version</button>}</div></div>;
+  return <div role="alert" className="error-banner"><Icon name="info"/><div><strong>{errorText(error).title}</strong><p>{errorText(error).detail}</p>{error.status === 409 && onReload && <button className="text-button" onClick={onReload}>Reload the saved version</button>}</div></div>;
 }
 export function PrivateFile({resId, file, onRemove}) {
   const [url, setUrl] = useState('');
