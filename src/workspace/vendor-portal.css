@@ -729,3 +729,28 @@ summary.portal-hours-summary:focus-visible { outline-offset: -3px; }
 .portal-group-head p { margin: 0; color: var(--portal-muted); font-size: 14px; }
 .portal-dot-red { color: #d64545; }
 @media (max-width: 560px) { .portal-block { padding: 14px; border-radius: 14px; } }
+
+/* Calmer item rows: name, one stock line, one clear action. */
+.portal-block .portal-item { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; padding: 14px 8px 14px 16px; border-left-width: 4px; border-radius: 0; }
+.portal-block .portal-item + .portal-item { border-top: 1px solid #eef1f4; }
+.portal-block .portal-item-body { gap: 5px; }
+.portal-block .portal-item-head h3 { font-size: 17px; line-height: 1.25; }
+.portal-block .portal-stock-line { gap: 4px 12px; color: var(--portal-muted); }
+.portal-block .portal-stock-figure { font-size: 15px; }
+.portal-block .portal-stock-figure strong { font-weight: 700; color: #1d2a3a; }
+.portal-block .portal-stock-amber strong { color: #8a5a00; }
+.portal-block .portal-stock-red strong { color: var(--portal-closed-text); }
+.portal-block .portal-meter { width: 84px; height: 6px; }
+.portal-block .portal-item-actions { flex-wrap: nowrap; align-items: center; gap: 6px; }
+.portal-block .portal-item-actions button { min-height: 40px; padding: 0 16px; font-size: 15px; border-radius: 10px; white-space: nowrap; }
+.portal-block .portal-item-add-quiet { border-color: transparent; background: #eef6f6; color: var(--portal-primary, #087f83); }
+.portal-block .portal-item-manage { border-color: transparent; background: transparent; box-shadow: none; color: #4a5866; font-weight: 600; }
+.portal-block .portal-item-manage:hover { background: #f1f4f7; }
+.portal-block .portal-item.tone-grey .portal-item-add { display: none; }
+@media (max-width: 560px) {
+  .portal-block { padding: 14px 12px; }
+  .portal-block .portal-item { grid-template-columns: 1fr; padding: 12px 4px 12px 12px; }
+  .portal-block .portal-item-actions { display: grid; grid-template-columns: 1fr auto; }
+  .portal-block .portal-item-actions button { flex: none; }
+  .portal-block .portal-item-actions:has(.portal-item-manage:only-child) { grid-template-columns: 1fr; }
+}

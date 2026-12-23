@@ -55,23 +55,22 @@ function ItemStockLine({ entry }) {
   </div>;
 }
 
-function ItemRow({ entry, canEdit, onManage, onAddStock }) {
+function ItemRow({ entry, canEdit, onManage, onAddStock, showStatus }) {
   const status = itemStatus(entry);
   const pool = neediestPool(entry);
+  const urgent = status.tone === "red" || status.tone === "amber";
   return <li className={`portal-record portal-item tone-${status.tone}`}>
     <div className="portal-item-body">
       <div className="portal-item-head">
         <h3>{entry.name}</h3>
-        <span className={`portal-status portal-status-${status.tone}`}><i aria-hidden="true"/>{status.label}</span>
+        {showStatus && <span className={`portal-status portal-status-${status.tone}`}><i aria-hidden="true"/>{status.label}</span>}
       </div>
-      {entry.description && <p>{entry.description}</p>}
-      {status.tone !== "green" && <p className="portal-item-hint">{status.hint}</p>}
       <ItemStockLine entry={entry} />
     </div>
     <div className="portal-item-actions">
-      {canEdit && pool && <Button secondary={status.tone === "green" || status.tone === "grey"}
-        onClick={() => onAddStock(pool.id)} aria-label={`Add stock for ${entry.name}`}>Add stock</Button>}
-      <Button secondary onClick={() => onManage(entry.id)} aria-label={`Manage ${entry.name}`}>Manage</Button>
+      {canEdit && pool && <Button secondary={!urgent} className={urgent ? "portal-item-add" : "portal-item-add portal-item-add-quiet"}
+        onClick={() => onAddStock(pool.id)} aria-label={`Add stock for ${entry.name}`}>+ Add stock</Button>}
+      <Button secondary className="portal-item-manage" onClick={() => onManage(entry.id)} aria-label={`Manage ${entry.name}`}>Manage</Button>
     </div>
   </li>;
 }
@@ -102,7 +101,7 @@ function CatalogMode({ storeId, configuration, onDraft, initialItemId, onSeeChan
       const grouped = sort === "attention";
       const showStockNote = counts.attention > 0 && filter !== "attention";
       const showUpdates = pending > 0 || showStockNote;
-      const row = entry => <ItemRow key={entry.id} entry={entry} canEdit={configuration.canEdit} onManage={setSelected} onAddStock={setPool} />;
+      const row = entry => <ItemRow key={entry.id} entry={entry} canEdit={configuration.canEdit} onManage={setSelected} onAddStock={setPool} showStatus={!grouped} />;
       return <>
         {showUpdates && <section className="portal-block" aria-labelledby="items-updates">
           <h2 id="items-updates" className="portal-block-title">Updates</h2>
