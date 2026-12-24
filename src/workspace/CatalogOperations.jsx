@@ -1,4 +1,5 @@
 import { money } from "./vendorCommerce";
+import { customerItemView } from "./customerItemView";
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, Check, Field, Icon, Notice } from '../ui';
 import { Facts, DataFields, ItemPager, Resource, Select, useResource } from './shared';
@@ -477,14 +478,51 @@ function CustomerPreview({storeId,configuration}) {
 
 function CustomerItem({storeId,id}) {
   const result = useResource(() => catalogApi.customerDetail(storeId,id),`${storeId}:customer-detail:${id}`);
-  return <Resource resource={result}>{data => <Card title={data.name} description={data.description}>
-    {data.photos?.map(photo => <CustomerPhoto key={photo.id} storeId={storeId} id={id} photo={photo} />)}
-    <ul className="portal-activity">{data.variants?.map(variant => <li key={variant.id} className="portal-activity-row">
-      <div><strong>{variant.label}</strong><p>{variant.available ? "Available" : "Unavailable"}</p></div>
-      {Number.isFinite(variant.priceMinor) && <strong className="portal-row-amount">{money(variant.priceMinor)}</strong>}
-    </li>)}</ul>
-    <details className="portal-technical"><summary>Customer item data</summary><DataFields value={data} /></details>
-  </Card>}</Resource>;
+  return <Resource resource={result}>{data => {
+    const view = customerItemView(data);
+    return <section className="portal-cust" aria-label={`How customers see ${view.name}`}>
+      <p className="portal-cust-lead">This is how customers see this item.</p>
+      <div className="portal-cust-top">
+        {data.photos?.length > 0 && <div className="portal-cust-photos">
+          {data.photos.map(photo => <CustomerPhoto key={photo.id} storeId={storeId} id={id} photo={photo} />)}
+        </div>}
+        <div className="portal-cust-info">
+          <h2>{view.name}</h2>
+          {view.description && <p className="portal-cust-desc">{view.description}</p>}
+          <div className="portal-cust-chips">
+            {view.diet && <span className={`portal-status portal-status-${view.diet.tone}`}><i aria-hidden="true"/>{view.diet.label}</span>}
+            <span className={`portal-status portal-status-${view.availability.tone}`}><i aria-hidden="true"/>{view.availability.label}</span>
+            {view.rating && <span className="portal-status portal-status-grey">★ {view.rating.stars} ({view.rating.count})</span>}
+          </div>
+          {view.allergens && <p className="portal-cust-note">{view.allergens}</p>}
+        </div>
+      </div>
+      {view.variants.length > 0 && <div className="portal-cust-block">
+        <h3>Sizes and prices</h3>
+        <ul className="portal-cust-variants">{view.variants.map(variant => <li key={variant.id} className={variant.available ? "" : "is-off"}>
+          <div>
+            <strong>{variant.label}</strong>
+            <span>{variant.available ? "Available" : "Not available now"}{variant.limit ? ` · ${variant.limit}` : ""}</span>
+          </div>
+          <div className="portal-cust-price">
+            {Number.isFinite(variant.priceMinor) && <strong>{money(variant.priceMinor)}</strong>}
+            {variant.strikeMinor !== null && <><s>{money(variant.strikeMinor)}</s><em>{variant.offPercent}% off</em></>}
+          </div>
+        </li>)}</ul>
+      </div>}
+      {view.groups.map(group => <div key={group.id} className="portal-cust-block">
+        <h3>{group.name} <span>{group.rule}</span></h3>
+        <ul className="portal-cust-variants">{group.options.map(option => <li key={option.id} className={option.available ? "" : "is-off"}>
+          <div><strong>{option.name}</strong>{!option.available && <span>Not available now</span>}</div>
+          <div className="portal-cust-price">{option.extraMinor !== null ? <strong>+ {money(option.extraMinor)}</strong> : <span>Free</span>}</div>
+        </li>)}</ul>
+      </div>)}
+      {view.facts.length > 0 && <div className="portal-cust-block">
+        <h3>More about this item</h3>
+        <dl className="portal-cust-facts">{view.facts.map(([label, value]) => <React.Fragment key={label}><dt>{label}</dt><dd>{value}</dd></React.Fragment>)}</dl>
+      </div>}
+    </section>;
+  }}</Resource>;
 }
 
 function CustomerPhoto({storeId,id,photo}) {
@@ -498,5 +536,5 @@ function CustomerPhoto({storeId,id,photo}) {
     }).catch(failure => { if (active) setError(failure); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   },[storeId,id,photo.id]);
-  return <><ErrorBanner error={error}/>{url && <img src={url} alt="Approved product rendition" width="180"/>}</>;
+  return <><ErrorBanner error={error}/>{url && <img src={url} alt="Item photo as customers see it"/>}</>;
 }

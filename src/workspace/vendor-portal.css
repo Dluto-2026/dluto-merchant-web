@@ -754,3 +754,56 @@ summary.portal-hours-summary:focus-visible { outline-offset: -3px; }
   .portal-block .portal-item-actions button { flex: none; }
   .portal-block .portal-item-actions:has(.portal-item-manage:only-child) { grid-template-columns: 1fr; }
 }
+
+/* "How customers see it": a clean card, not a data dump. */
+.portal-cust { display: grid; gap: 20px; }
+.portal-cust-lead { margin: 0; color: var(--portal-muted); font-size: 14px; }
+.portal-cust-top { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
+.portal-cust-top:not(:has(.portal-cust-photos)) { grid-template-columns: 1fr; }
+.portal-cust-photos { display: grid; gap: 10px; }
+.portal-cust-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: #eef1f4; }
+.portal-cust-info { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.portal-cust-info h2 { margin: 0; font-size: 26px; line-height: 1.2; }
+.portal-cust-desc { margin: 0; font-size: 17px; color: #3a4756; }
+.portal-cust-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.portal-cust-note { margin: 0; font-size: 14px; color: var(--portal-muted); }
+.portal-cust-block h3 { margin: 0 0 8px; font-size: 18px; }
+.portal-cust-block h3 span { margin-left: 8px; font-size: 14px; font-weight: 500; color: var(--portal-muted); }
+.portal-cust-variants { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.portal-cust-variants li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 16px; border: 1px solid var(--portal-line); border-radius: 12px; background: #fff; }
+.portal-cust-variants li.is-off { background: #fafbfc; color: #6b7886; }
+.portal-cust-variants li > div:first-child { display: grid; gap: 2px; }
+.portal-cust-variants li strong { font-size: 17px; }
+.portal-cust-variants li span { font-size: 14px; color: var(--portal-muted); }
+.portal-cust-price { display: flex; align-items: baseline; gap: 10px; }
+.portal-cust-price strong { font-size: 20px; }
+.portal-cust-price s { color: #8895a3; font-size: 15px; }
+.portal-cust-price em { font-style: normal; font-size: 13px; font-weight: 700; color: #17794a; background: #e4f4ea; padding: 2px 9px; border-radius: 999px; }
+.portal-cust-facts { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 8px 16px; margin: 0; padding: 12px 16px; border: 1px solid var(--portal-line); border-radius: 12px; background: #fff; }
+.portal-cust-facts dt { color: var(--portal-muted); }
+.portal-cust-facts dd { margin: 0; font-weight: 600; }
+@media (max-width: 640px) { .portal-cust-top { grid-template-columns: 1fr; } .portal-cust-info h2 { font-size: 22px; } }
+
+/* Pause card: status first, one big action, change-time tucked below. */
+.portal-pause-banner { display: grid; gap: 2px; padding: 14px 16px; margin: 0 0 12px; border-radius: 12px; background: #fdf0d5; border: 1px solid #f0d9a0; color: #6b4600; }
+.portal-pause-banner strong { font-size: 18px; }
+.portal-pause-note { margin-top: 0; font-size: 15px; }
+.portal-pause-controls { border: 0; padding: 0; margin: 16px 0 0; display: grid; gap: 18px; min-width: 0; }
+.portal-pause-main { width: 100%; min-height: 52px; font-size: 17px; }
+.portal-pause-pick { display: grid; gap: 10px; }
+.portal-pause-pick > span { font-weight: 600; color: #3a4756; }
+.portal-pause-pick .portal-segments { gap: 8px; }
+.portal-pause-pick .portal-segments > button { flex: 1 1 70px; min-height: 44px; }
+.portal-pause-controls:has(.portal-pause-banner) { margin-top: 0; }
+.portal-pause-controls > .portal-pause-main + .portal-pause-pick { padding-top: 16px; border-top: 1px solid var(--portal-line); }
+
+/* Pause & prep: two equal cards, same rhythm, main buttons on one line at the bottom. */
+.portal-cap-grid { align-items: stretch; gap: 16px; }
+.portal-cap-card { display: flex; flex-direction: column; }
+.portal-cap-card .card-body { flex: 1; display: flex; flex-direction: column; }
+.portal-cap-card .card-body > form, .portal-cap-card .card-body > .portal-copy:last-child { margin-top: auto; }
+.portal-cap-card .card-body > fieldset.portal-pause-controls { margin-top: auto; padding-top: 16px; }
+.portal-prep-controls { border: 0; padding: 0; margin: 16px 0 0; display: grid; gap: 14px; min-width: 0; }
+.portal-prep-controls .field { margin: 0; }
+.portal-prep-controls .field input { width: 100%; min-height: 48px; font-size: 18px; }
+@media (max-width: 900px) { .portal-cap-grid { gap: 16px; } }

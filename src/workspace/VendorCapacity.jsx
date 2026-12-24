@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, Card, ErrorBanner, Field, Notice } from "../ui";
-import { Resource, Select, useAction, useResource } from "./shared";
+import { Resource, useAction, useResource } from "./shared";
 import { orderTime, vendorCommerce } from "./vendorCommerce";
 
 export default function VendorCapacity({ storeId }) {
@@ -53,33 +53,42 @@ function CapacityForm({ storeId, initial, reload }) {
     <ErrorBanner error={action.error} />
     {action.error && <Button secondary className="portal-panel-retry" disabled={action.busy} onClick={reload}>Check saved settings</Button>}
     {notice && <p role="status" className="item-success">{notice}</p>}
-    <div className="portal-panel-grid">
-      <Card title="Default preparation time" description="Used for new orders.">
+    <div className="portal-panel-grid portal-cap-grid">
+      <Card className="portal-cap-card" title="Default preparation time" description="How long customers wait for a new order.">
         <p className="portal-key-value">{saved.prepMinutes}<small> min</small></p>
         {saved.canEditPrep ? <form onSubmit={event => {
           event.preventDefault();
           if (validPrep && !uncertain) save({ prepMinutes: Number(prep) });
         }}>
-          <fieldset className="portal-controls" disabled={action.busy || uncertain}>
-            <Field label="Default prep minutes" type="number" inputMode="numeric" value={prep} onChange={setPrep}
+          <fieldset className="portal-prep-controls" disabled={action.busy || uncertain}>
+            <Field label="Change to (minutes)" type="number" inputMode="numeric" value={prep} onChange={setPrep}
               min={1} max={180} step={1} />
-            <Button type="submit" disabled={!validPrep || Number(prep) === saved.prepMinutes}>Save prep time</Button>
+            <Button type="submit" className="portal-pause-main" disabled={!validPrep || Number(prep) === saved.prepMinutes}>Save prep time</Button>
           </fieldset>
         </form> : <p className="portal-copy">Shop owners can change the default.</p>}
       </Card>
-      <Card title="Incoming orders" action={<span className={`portal-chip portal-chip-${paused ? "amber" : "neutral"}`}>
-        {paused ? "Paused" : "No pause"}
+      <Card className="portal-cap-card" title="Incoming orders" action={<span className={`portal-chip portal-chip-${paused ? "amber" : "neutral"}`}>
+        {paused ? "Paused" : "Taking orders"}
       </span>}>
-        <p className="portal-copy">{paused ? `New orders are paused until ${orderTime(saved.pausedUntil)}.`
-          : saved.canPause ? "Pause incoming orders when your team needs time to catch up."
-            : "Temporary pauses are available when the shop is active."}</p>
-        <p className="portal-copy">Orders already placed stay in your queue.</p>
-        {saved.canPause && <fieldset className="portal-controls" disabled={action.busy || uncertain}>
-          <Select label="Pause duration" value={pause} onChange={setPause}>
-            {[15, 30, 60, 120].map(minutes => <option key={minutes} value={minutes}>{minutes} minutes</option>)}
-          </Select>
-          <Button secondary onClick={() => save({ pauseMinutes: Number(pause) })}>{paused ? "Reset pause duration" : "Pause new orders"}</Button>
-          {paused && <Button onClick={() => save({ pauseMinutes: 0 })}>Resume new orders</Button>}
+        {paused && <div className="portal-pause-banner" role="status">
+          <strong>New orders are paused</strong>
+          <span>Customers can order again at {orderTime(saved.pausedUntil)}.</span>
+        </div>}
+        {!paused && <p className="portal-copy">{saved.canPause ? "Too busy? Stop new orders for a short time."
+          : "Temporary pauses are available when the shop is active."}</p>}
+        <p className="portal-copy portal-pause-note">Orders already placed stay in your queue.</p>
+        {saved.canPause && <fieldset className="portal-pause-controls" disabled={action.busy || uncertain}>
+          {paused && <Button className="portal-pause-main" onClick={() => save({ pauseMinutes: 0 })}>Resume new orders now</Button>}
+          <div className="portal-pause-pick">
+            <span id="pause-length">{paused ? "Need more time? Pause for:" : "Pause for:"}</span>
+            <div className="portal-segments" role="group" aria-labelledby="pause-length">
+              {[[15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"]].map(([minutes, label]) =>
+                <button key={minutes} type="button" aria-pressed={Number(pause) === minutes} onClick={() => setPause(String(minutes))}>{label}</button>)}
+            </div>
+            <Button secondary={paused} className={paused ? "" : "portal-pause-main"} onClick={() => save({ pauseMinutes: Number(pause) })}>
+              {paused ? "Change pause time" : "Pause new orders"}
+            </Button>
+          </div>
         </fieldset>}
       </Card>
     </div>
